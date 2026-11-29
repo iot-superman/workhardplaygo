@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上傳題庫</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--line:#334155;--tx:#e2e8f0;--mut:#94a3b8;--a:#38bdf8;--b:#a78bfa;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1e3a5f 0,var(--bg) 60%) fixed;color:var(--tx);font:15px/1.5 -apple-system,"PingFang TC",sans-serif}
+main{max-width:1040px;margin:0 auto;padding:24px 18px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 12px}
+a{color:var(--a)}
+.card{background:rgba(30,41,59,.85);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:18px;animation:rise .45s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hide{display:none}
+#drop{border:2px dashed #475569;border-radius:14px;padding:38px 16px;text-align:center;transition:.25s;position:relative;overflow:hidden}
+#drop.over{border-color:var(--a);background:rgba(56,189,248,.1);transform:scale(1.015)}
+#drop .big{font-size:52px;display:inline-block;animation:float 2.6s ease-in-out infinite}
+#drop.over .big{animation:float .6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+button{font:inherit;border:0;border-radius:10px;padding:9px 18px;cursor:pointer;background:#334155;color:var(--tx);transition:.2s}
+button:hover:not(:disabled){filter:brightness(1.2);transform:translateY(-1px)}button:disabled{opacity:.4;cursor:default}
+button.go{background:linear-gradient(90deg,#0ea5e9,#8b5cf6);color:#fff;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+#picked{max-height:150px;overflow:auto;font-size:13px;color:var(--mut);margin-top:12px}
+/* 流程圖 */
+#flow{display:flex;align-items:flex-start;overflow-x:auto;padding:8px 2px 4px}
+.node{flex:0 0 92px;text-align:center}
+.ring{width:62px;height:62px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--a) calc(var(--p,0)*1%),#334155 0);transition:.3s}
+.ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--card)}
+.ring i{position:relative;font-style:normal;font-size:24px}
+.node.run .ring{box-shadow:0 0 0 0 rgba(56,189,248,.6);animation:pulse 1.4s infinite}
+.node.run .ring i{animation:wiggle .9s ease-in-out infinite}
+.node.done .ring{background:var(--ok);animation:pop .45s ease}
+.node.done .ring::after{content:"✓";position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#052e1f;font-weight:700;font-size:13px;line-height:22px}
+.node.err .ring{background:var(--bad)}
+.node b{font-size:13px;display:block}.node small{color:var(--mut);font-size:12px}
+@keyframes pulse{70%{box-shadow:0 0 0 14px rgba(56,189,248,0)}100%{box-shadow:0 0 0 0 rgba(56,189,248,0)}}
+@keyframes wiggle{25%{transform:rotate(-12deg) scale(1.08)}75%{transform:rotate(12deg) scale(1.08)}}
+@keyframes pop{50%{transform:scale(1.16)}}
+.pipe{flex:1 0 18px;height:6px;margin-top:28px;border-radius:3px;background:#334155;position:relative;overflow:hidden}
+.pipe.done{background:var(--ok)}
+.pipe.flow{background:repeating-linear-gradient(90deg,var(--a) 0 8px,transparent 8px 16px);animation:stream .5s linear infinite}
+@keyframes stream{to{background-position:16px 0}}
+#bar{height:14px;border-radius:7px;background:#334155;overflow:hidden;margin-top:14px}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#0ea5e9,#8b5cf6,#0ea5e9);background-size:200% 100%;transition:width .45s ease;animation:shine 1.8s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+#now{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:13px;color:var(--mut)}
+#now span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.stat{background:#0f172a;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;animation:rise .5s ease both}
+.stat strong{display:block;font-size:30px;color:var(--a);font-variant-numeric:tabular-nums}
+.stat.ok strong{color:var(--ok)}.stat.pur strong{color:var(--b)}.stat.warn strong{color:var(--warn)}
+.stat span{font-size:13px;color:var(--mut)}
+.grp{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;animation:rise .4s ease both;transition:opacity .2s}
+.grp.off{opacity:.45}
+.grp .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grp input[type=text],.grp select{font:inherit;background:#0f172a;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.grp input[type=text]{flex:1 1 240px}
+input[type=checkbox]{width:19px;height:19px;accent-color:var(--a)}
+.tag{font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.t-new{color:var(--ok)}.t-dup{color:var(--warn)}.t-skip{color:var(--bad)}.t-merge{color:var(--b)}
+details{margin-top:6px;font-size:13px}summary{cursor:pointer;color:var(--mut)}
+li{word-break:break-all}
+#log{background:#020617;border-radius:10px;padding:10px 12px;max-height:160px;overflow:auto;font:12px/1.6 ui-monospace,Menlo,monospace;color:#93c5fd;white-space:pre-wrap}
+#err{border-color:var(--bad);color:#fecaca}
+#confetti i{position:fixed;top:-12px;width:8px;height:14px;z-index:9;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+input[type=password],.pwwrap input{font:inherit;background:#0f172a;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.banner{border-color:var(--warn)}code{background:#020617;padding:1px 6px;border-radius:5px}
+.conv textarea{width:100%;height:200px;margin-top:6px;background:#020617;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px;font:13px/1.6 ui-monospace,Menlo,"PingFang TC",monospace;resize:vertical}
+.grp li button{padding:2px 9px;font-size:12px;margin-left:8px}
+#editor{position:fixed;inset:0;z-index:20;background:rgba(2,6,23,.96);display:none;flex-direction:column}
+#editor .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px}#editor .tools span{flex:1;min-width:180px}
+#stagearea{flex:1;overflow:auto;display:grid;place-items:center;padding:8px}#cv{max-width:100%;max-height:100%;cursor:crosshair;touch-action:none;background:#fff}
+.pwwrap{position:relative;display:inline-block}.pwwrap input{padding-right:48px;width:min(70vw,260px)}.pwwrap button{position:absolute;right:3px;top:50%;transform:translateY(-50%);background:none;padding:4px 10px;font-size:18px;opacity:.55}.pwwrap button:hover:not(:disabled){transform:translateY(-50%)}.pwwrap button[aria-pressed=true]{opacity:1}
+</style></head><body><script src="disclaimer.js" data-show></script><main>
+<header><h1>🦉 上傳題庫</h1><a href="index.html">← 回考古題首頁</a></header>
+
+<section class="card banner hide" id="setup"><b>⚠️ 網站還沒啟用寫入功能。</b> 目前可以試跑解壓、分類和辨識,但不能存進題庫。<br>請到 Render 的環境變數加入:<code id="need"></code>,儲存後等重新部署完成。</section>
+
+<section class="card">
+  <h2>流程進度</h2>
+  <div id="flow"></div>
+  <div id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+  <div id="now"><span id="msg">讀取題庫清單中…</span><span id="pct">0%</span></div>
+</section>
+
+<section class="card" id="pick">
+  <h2>① 選擇題庫</h2>
+  <div id="drop">
+    <div class="big">📥</div>
+    <div>把 <b>資料夾、檔案或 ZIP</b> 拖到這裡</div>
+    <div class="row"><button id="bDir">📁 選擇資料夾</button><button id="bFile">📄 選擇檔案</button><button id="bZip">🗜️ 選擇 ZIP</button></div>
+    <input id="iDir" type="file" webkitdirectory multiple hidden><input id="iFile" type="file" multiple hidden><input id="iZip" type="file" accept=".zip" multiple hidden>
+  </div>
+  <div id="picked"></div>
+  <div class="row"><button id="clear" disabled>清除</button><button id="start" class="go" disabled>開始分析</button></div>
+</section>
+
+<section class="card hide" id="review">
+  <h2>② 確認歸類結果 <small style="color:var(--mut)">(名稱、分類可以改;取消勾選就不匯入)</small></h2>
+  <div id="sum"></div><div id="groups"></div><datalist id="unitlist"></datalist>
+  <p style="text-align:center"><label><input type="checkbox" id="privacy"> 我已確認圖片和文件中沒有個人姓名等個資(圖片可按「🖍 塗黑」遮蓋)</label></p>
+  <div class="row"><button id="cancel">取消</button><button id="confirm" class="go" disabled>確認上傳到題庫</button></div>
+  <p id="why" role="status" style="color:var(--warn);text-align:center;margin:10px 0 0"></p>
+</section>
+
+<section class="card hide" id="result"><h2 id="rtitle">③ 本次成果</h2><div class="stats" id="stats"></div><p id="rnote" style="color:var(--mut);font-size:13px"></p>
+  <div class="row hide" id="after"><a href="index.html"><button class="go">查看題庫</button></a><button id="again">再上傳一批</button></div></section>
+
+<section class="card hide" id="err"><b>發生錯誤:</b> <span id="errmsg"></span><div class="row"><button id="restart">重新開始</button></div></section>
+<section class="card hide" id="logbox"><h2>處理紀錄</h2><div id="log"></div></section>
+<div id="confetti"></div>
+<div id="editor" role="dialog" aria-label="圖片塗黑"><div class="tools"><span>在要遮住的地方按住拖曳,畫出黑色方塊</span><button id="eundo">↶ 復原</button><button id="ecancel">取消</button><button id="esave" class="go">完成</button></div><div id="stagearea"><canvas id="cv"></canvas></div></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="doc-parse.js"></script>
+<script src="upload-app.js"></script>
+</body></html>

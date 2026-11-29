@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>管理後台</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--line:#334155;--tx:#e2e8f0;--mut:#94a3b8;--a:#38bdf8;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 -apple-system,"PingFang TC",sans-serif}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0;flex:1}a{color:var(--a)}main{padding:16px 18px 90px;max-width:1500px;margin:0 auto}
+button,input,select{font:inherit;color:var(--tx);background:#334155;border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+button{cursor:pointer}button:disabled{opacity:.4;cursor:default}input,select{background:#0b1222}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--a);padding:0;vertical-align:-3px;margin-right:7px}
+.tab[aria-selected=true]{background:#0284c7;border-color:#0284c7}
+.danger{background:#b91c1c;border-color:#b91c1c;color:#fff;font-weight:600}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.stat strong{display:block;font-size:24px;color:var(--a)}.stat.bad strong{color:var(--bad)}.stat.warn strong{color:var(--warn)}.stat span{font-size:12px;color:var(--mut)}
+.note{border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:12px;background:var(--card)}
+.note.bad{border-color:var(--bad);color:#fecaca}.note.ok{border-color:#166534;color:#bbf7d0}.note.warn{border-color:var(--warn);color:#fde68a}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:920px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{position:sticky;top:0;background:#162033;font-size:12px;color:var(--mut)}
+tr.warn td:first-child{box-shadow:inset 3px 0 var(--warn)}tr.alert td{background:rgba(248,113,113,.09)}tr.alert td:first-child{box-shadow:inset 3px 0 var(--bad)}
+td small{color:var(--mut);display:block;font-size:11.5px;word-break:break-all}
+td.detail{max-width:430px;word-break:break-all}
+.role{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;border:1px solid currentColor;white-space:nowrap}
+.r-admin{color:#f0abfc}.r-uploader{color:var(--ok)}.r-viewer{color:var(--a)}.r-none{color:var(--bad)}.r-system{color:var(--mut)}
+.unit{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.unit summary{cursor:pointer;font-weight:600}.unit summary small{color:var(--mut);font-weight:400;margin-left:8px}
+.unit label{display:block;padding:4px 0 4px 22px;word-break:break-all}
+#ftools{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;margin-bottom:6px;border-bottom:1px solid var(--line)}
+#picked{color:var(--warn);font-weight:600}.danger:not(:disabled){animation:ready 1.4s ease-in-out infinite}@keyframes ready{50%{box-shadow:0 0 0 6px rgba(248,113,113,.25)}}
+dialog{background:var(--card);color:var(--tx);border:1px solid var(--bad);border-radius:14px;width:min(560px,94vw);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.7)}#dlist{max-height:200px;overflow:auto;font-size:12.5px;background:#020617;border-radius:8px;padding:8px 8px 8px 26px;word-break:break-all}
+dialog input[type=password],dialog input[type=text]{width:100%;margin-top:4px}
+.hide{display:none!important}
+</style></head><body>
+<header><h1>🛡️ 管理後台</h1>
+<button class="tab" id="tOver" role="tab" aria-selected="true">📊 總覽</button>
+<button class="tab" id="tLogs" role="tab" aria-selected="false">📋 登入與操作日誌</button>
+<button class="tab" id="tFiles" role="tab" aria-selected="false">🗂️ 檔案管理</button>
+<a href="index.html">回首頁</a><a href="logout">登出</a></header>
+<main>
+<div id="problems"></div>
+<div class="bar" id="daybar"><label>日期 <select id="day"></select></label><button id="reload">↻ 重新整理</button><label><input type="checkbox" id="auto">每 30 秒自動更新</label><span id="updated" style="color:var(--mut)"></span></div>
+<div id="integrity" class="note">讀取中…<br><small>如果一直停在這裡:請用網址 你的網站網址/admin.html 開啟並以管理者帳號登入。直接打開硬碟上的檔案沒有伺服器,讀不到資料。</small></div>
+<section id="pOver"><div id="quota" style="margin-bottom:12px"></div><div id="viz"></div></section>
+<section id="pLogs" class="hide">
+  <div id="logchart" style="margin-bottom:12px"></div>
+  <div class="bar">
+    <select id="fRole" aria-label="身分"><option value="">全部身分</option><option value="admin">管理者</option><option value="uploader">上傳者</option><option value="viewer">一般</option><option value="none">未登入</option><option value="system">系統</option></select>
+    <select id="fAction" aria-label="事件"><option value="">全部事件</option></select>
+    <select id="fLevel" aria-label="重要性"><option value="">全部重要性</option><option value="warn">重要以上</option><option value="alert">只看警示</option></select>
+    <input id="fText" type="search" placeholder="搜尋 IP、檔名、裝置代號…">
+    <span id="hourchip"></span>
+    <button id="csv">⬇️ 匯出 CSV</button>
+  </div>
+  <div class="scroll"><table><thead><tr><th>時間(台灣)</th><th>身分</th><th>事件</th><th>詳情</th><th>IP / 地區</th><th>瀏覽器 / 系統</th><th>登入代號 / 裝置代號</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p style="color:var(--mut)">地區是依 IP 判斷的國家(使用 VPN 時會是 VPN 所在地)。同一次登入的「登入代號」相同;同一個瀏覽器的「裝置代號」相同(清除 Cookie 後會改變)。標示「瀏覽器回報」的事件由使用者端送出,僅供參考。</p>
+</section>
+<section id="pFiles" class="hide">
+  <div class="bar" id="ftools"><input id="fq" type="search" placeholder="搜尋公司或檔名…" style="min-width:240px"><button id="fReload">↻ 重新讀取</button><span id="fInfo" style="color:var(--mut)"></span><span style="flex:1"></span><span id="picked" role="status">尚未勾選</span><button id="unpick">清除勾選</button><button id="del" class="danger" disabled>🗑️ 刪除勾選的檔案</button></div>
+  <p style="color:var(--mut);margin:0 0 10px">步驟:① 勾選公司或檔案 → ② 按右上方紅色「🗑️ 刪除」按鈕 → ③ 輸入「刪除」兩個字 → ④ 按「確定刪除」</p>
+  <div id="fMsg" class="note hide"></div>
+  <div id="units"></div>
+</section>
+</main>
+<dialog id="dlg"><h2 style="margin-top:0">⚠️ 確認刪除</h2>
+  <p id="dsum"></p><ul id="dlist"></ul>
+  <p style="color:var(--mut)">會從網站、首頁卡片和 RAG 知識庫移除。GitHub 版本紀錄仍保留舊內容,需要時可以救回。</p>
+  <p><label>輸入「刪除」兩個字<input type="text" id="dword" autocomplete="off"></label></p>
+  <p id="derr" style="color:var(--bad)"></p>
+  <div class="bar" style="justify-content:flex-end"><button id="dcancel">取消</button><button id="dok" class="danger" disabled>確定刪除</button></div>
+</dialog>
+<script src="quota-ui.js"></script>
+<script src="admin-viz.js"></script>
+<script src="admin-app.js"></script>
+</body></html>

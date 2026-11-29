@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>試後複習網</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>.thumb{width:64px;height:64px;object-fit:cover;border-radius:4px;border:1px solid #ddd}.thumb:hover{transform:scale(1.08)}</style></head>
+<body><script src="disclaimer.js" data-show></script><nav class="navbar navbar-expand navbar-dark bg-dark sticky-top"><div class="container">
+<span class="navbar-brand">試後複習網</span><ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="#cat0">公司考古題</a></li><li class="nav-item"><a class="nav-link" href="#cat1">多家面試紀錄</a></li><li class="nav-item"><a class="nav-link" href="#cat2">公司未詳(圖文中找不到公司名)</a></li><li class="nav-item"><a class="nav-link" href="#cat3">通用題庫</a></li></ul>
+<a class="btn btn-warning btn-sm me-2 text-nowrap" href="upload.html">⬆️ 上傳題庫</a><input id="q" class="form-control form-control-sm w-auto" type="search" placeholder="搜尋公司/職稱…"></div></nav>
+<div id="fileBanner" class="alert alert-warning alert-dismissible d-none rounded-0 mb-0 small"><b>提示:</b>你目前以本機檔案(file://)開啟。圖片、PDF、txt、影片可直接預覽,但 <b>Word(.docx)</b> 需用本機網站模式才能預覽。請雙擊 <code>啟動預覽.command</code>,或在此資料夾執行 <code>python3 -m http.server 8000</code> 後開 <code>http://localhost:8000</code>。<button class="btn-close" data-bs-dismiss="alert"></button></div>
+<main class="container pb-5"><h2 class="mt-5 mb-3 border-bottom pb-2" id="cat0">公司考古題</h2><div class="row g-3"></div><h2 class="mt-5 mb-3 border-bottom pb-2" id="cat1">多家面試紀錄</h2><div class="row g-3"></div><h2 class="mt-5 mb-3 border-bottom pb-2" id="cat2">公司未詳(圖文中找不到公司名)</h2><div class="row g-3"></div><h2 class="mt-5 mb-3 border-bottom pb-2" id="cat3">通用題庫</h2><div class="row g-3"></div></main>
+<div class="modal fade" id="pvm" tabindex="-1"><div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"><div class="modal-content" style="height:92vh">
+<div class="modal-header py-2"><h6 class="modal-title text-truncate" id="pvt"></h6><span class="small text-muted ms-2" id="pvc"></span>
+<span id="zc" class="btn-group btn-group-sm ms-auto me-2" style="display:none"><button class="btn btn-outline-secondary" id="zo" title="縮小">&minus;</button><button class="btn btn-outline-secondary" id="zp" style="min-width:64px" title="符合視窗">100%</button><button class="btn btn-outline-secondary" id="zn" title="放大">+</button></span><a id="pvo" class="btn btn-sm btn-outline-secondary me-2" target="_blank">新分頁開啟</a><button class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body p-0 position-relative bg-dark d-flex align-items-center justify-content-center" id="pvb"></div>
+<button class="btn btn-light position-absolute top-50 start-0 ms-2 rounded-circle" id="pvp" style="z-index:5">&lsaquo;</button>
+<button class="btn btn-light position-absolute top-50 end-0 me-2 rounded-circle" id="pvn" style="z-index:5">&rsaquo;</button></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js"></script>
+<script>
+const M=new bootstrap.Modal('#pvm');let L=[],I=0,T=0;const FILE=location.protocol=='file:';
+function show(){document.getElementById('zc').style.display='none';const a=L[I],u=a.getAttribute('href'),n=decodeURIComponent(u.split('/').pop()),e=n.split('.').pop().toLowerCase(),b=document.getElementById('pvb');
+document.getElementById('pvt').textContent=a.dataset.g+' / '+n;document.getElementById('pvc').textContent=(I+1)+'/'+L.length;document.getElementById('pvo').href=u;
+if(['jpg','jpeg','png','gif','webp'].includes(e)){b.innerHTML='<div id="zw" style="width:100%;height:100%;overflow:auto;cursor:grab;text-align:center"><img id="zi" src="'+u+'" draggable="false" style="margin:auto;display:block;max-width:none"></div>';initZoom()}
+else if(e=='mp4')b.innerHTML='<video src="'+u+'" controls autoplay style="max-width:100%;max-height:100%"></video>';
+else if(['mp3','m4a'].includes(e))b.innerHTML='<audio src="'+u+'" controls autoplay></audio>';
+else if(['pdf','txt','html','htm','csv'].includes(e))b.innerHTML='<iframe src="'+u+'" style="width:100%;height:100%;border:0;background:#fff"></iframe>';
+else if(e=='docx'&&!FILE){b.innerHTML='<div class="text-white p-5">載入中…</div>';const t=++T;
+fetch(u).then(r=>r.blob()).then(bl=>{if(t!=T)return;b.innerHTML='<div id="dx" style="width:100%;height:100%;overflow:auto;background:#6c757d"></div>';
+return docx.renderAsync(bl,document.getElementById('dx'))}).catch(()=>{b.innerHTML=fallback(u,e)})}
+else b.innerHTML=fallback(u,e,FILE&&e=='docx');}
+
+let Z=1,ZF=1;
+function initZoom(){const w=document.getElementById('zw'),i=document.getElementById('zi'),zc=document.getElementById('zc'),zp=document.getElementById('zp');zc.style.display='';Z=1;
+const apply=()=>{const cx=(w.scrollLeft+w.clientWidth/2)/Math.max(1,w.scrollWidth),cy=(w.scrollTop+w.clientHeight/2)/Math.max(1,w.scrollHeight);i.style.width=(i.naturalWidth*ZF*Z)+'px';i.style.height='auto';zp.textContent=Math.round(Z*100)+'%';i.style.cursor=Z>1?'grab':'zoom-in';w.scrollLeft=cx*w.scrollWidth-w.clientWidth/2;w.scrollTop=cy*w.scrollHeight-w.clientHeight/2};
+const fit=()=>{ZF=Math.min(w.clientWidth/i.naturalWidth,w.clientHeight/i.naturalHeight,1)||1;Z=1;apply()};
+const set=z=>{Z=Math.min(8,Math.max(.2,z));apply()};
+i.onload=fit;if(i.complete&&i.naturalWidth)fit();
+document.getElementById('zo').onclick=()=>set(Z/1.25);document.getElementById('zn').onclick=()=>set(Z*1.25);zp.onclick=fit;
+w.addEventListener('wheel',ev=>{ev.preventDefault();set(Z*(ev.deltaY<0?1.15:1/1.15))},{passive:false});
+i.ondblclick=()=>set(Z>1.01?1:2.5);
+let d=null;w.onmousedown=ev=>{d={x:ev.clientX,y:ev.clientY,l:w.scrollLeft,t:w.scrollTop};w.style.cursor='grabbing'};
+window.onmousemove=ev=>{if(d){w.scrollLeft=d.l-(ev.clientX-d.x);w.scrollTop=d.t-(ev.clientY-d.y)}};window.onmouseup=()=>{d=null;if(w)w.style.cursor='grab'};}
+function fallback(u,e,hint){return '<div class="bg-white rounded p-4 m-3" style="max-width:520px"><h6>此格式(.'+e+')無法直接預覽</h6>'+(hint?
+'<div class="alert alert-warning small mb-3"><b>目前是用本機檔案(file://)開啟</b>,瀏覽器基於安全限制不允許讀取 docx 內容。<br>要預覽 Word 檔,請改用本機網站開啟:<ol class="mb-0 mt-2"><li>雙擊資料夾內的 <code>啟動預覽.command</code>(推薦)</li><li>或在終端機於此資料夾執行<br><code>python3 -m http.server 8000</code>,再開 <code>http://localhost:8000</code></li></ol></div>':'<p class="small text-muted">瀏覽器無法顯示此格式。</p>')+'<a class="btn btn-primary" href="'+u+'" download>下載檔案</a></div>'}
+document.addEventListener('click',ev=>{const a=ev.target.closest('a.pv');if(!a||ev.metaKey||ev.ctrlKey)return;ev.preventDefault();
+L=[...a.closest('.card').querySelectorAll('a.pv')];I=L.indexOf(a);show();M.show()});
+window.openFile=(u,g)=>{const a=document.createElement('a');a.setAttribute('href',u);a.dataset.g=g;L=[a];I=0;show();M.show()};
+const go=d=>{I=(I+d+L.length)%L.length;show()};
+document.getElementById('pvp').onclick=()=>go(-1);document.getElementById('pvn').onclick=()=>go(1);
+document.addEventListener('keydown',e=>{if(!document.getElementById('pvm').classList.contains('show'))return;if(e.key=='ArrowLeft')go(-1);if(e.key=='ArrowRight')go(1)});
+if(FILE)document.getElementById('fileBanner').classList.remove('d-none');
+document.getElementById('pvm').addEventListener('hidden.bs.modal',()=>document.getElementById('pvb').innerHTML='');
+</script>
+
+<style>
+#owlBtn{position:fixed;right:22px;bottom:22px;width:62px;height:62px;border-radius:50%;border:0;background:#5b3a1e;color:#fff;font-size:34px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:1050;transition:transform .15s}
+#owlBtn:hover{transform:scale(1.08)}
+#owlPanel{position:fixed;right:22px;bottom:96px;width:400px;max-width:calc(100vw - 24px);height:560px;max-height:calc(100vh - 120px);z-index:1050;display:none;flex-direction:column;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.35);background:#fff}
+#owlPanel.open{display:flex}
+#owlMsgs{flex:1;overflow:auto;padding:12px;background:#f5f1ea}
+.om{max-width:92%;margin-bottom:10px;padding:8px 11px;border-radius:12px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.om.u{margin-left:auto;background:#5b3a1e;color:#fff}.om.b{background:#fff;border:1px solid #e0d8cc}
+.src{display:block;margin-top:6px;padding:6px 8px;background:#faf7f2;border-left:3px solid #c9a46a;border-radius:4px;font-size:12px;color:#444;cursor:pointer}
+.src:hover{background:#f1e8d8}.src b{color:#5b3a1e}.src mark{padding:0;background:#ffe39a}
+</style>
+<button id="owlBtn" title="考古題 RAG 問答">🦉</button>
+<div id="owlPanel">
+ <div class="d-flex align-items-center px-3 py-2 text-white" style="background:#5b3a1e"><span class="fs-5 me-2">🦉</span><b>考古題知識問答</b>
+  <span class="badge bg-light text-dark ms-2" id="owlMode"></span>
+  <button class="btn btn-sm text-white ms-auto" id="owlCfg" title="設定 AI 回答">⚙</button><button class="btn-close btn-close-white" id="owlX"></button></div>
+ <div id="owlCfgBox" class="p-2 border-bottom small bg-light" style="display:none">
+  <div class="mb-1"><b>選用:</b>填入 Anthropic API Key,即可讓 AI 根據檢索到的考古題整理成答案(RAG)。不填則只顯示檢索到的題目原文。</div>
+  <input id="owlKey" type="password" class="form-control form-control-sm mb-1" placeholder="sk-ant-...(只存在這個瀏覽器的 localStorage)">
+  <div class="d-flex gap-1"><button class="btn btn-sm btn-primary" id="owlSave">儲存</button><button class="btn btn-sm btn-outline-secondary" id="owlClr">清除</button></div></div>
+ <div id="owlMsgs"></div>
+ <form id="owlForm" class="d-flex gap-1 p-2 border-top"><input id="owlIn" class="form-control" placeholder="例如:List、Set、Map 的差別?" autocomplete="off"><button class="btn btn-primary" style="background:#5b3a1e;border-color:#5b3a1e">送出</button></form>
+</div>
+<script src="kb.js"></script>
+<script>
+(()=>{
+/*owl_srv*/const KB=window.KB||[];const $=id=>document.getElementById(id);
+const tok=s=>{s=s.toLowerCase();const o=[];for(const m of s.matchAll(/[a-z0-9_#+.]{2,}/g))o.push(m[0]);
+ for(const m of s.matchAll(/[㐀-鿿]+/g)){const w=m[0];if(w.length==1)o.push(w);for(let i=0;i<w.length-1;i++)o.push(w.slice(i,i+2))}return o};
+let idx=null;
+function build(){const N=KB.length;let tot=0;const df=new Map();
+ const docs=KB.map(k=>{const tf=new Map(),t=tok(k.c.replace(/_/g,' ')+' '+k.t);t.forEach(w=>tf.set(w,(tf.get(w)||0)+1));tot+=t.length;for(const w of tf.keys())df.set(w,(df.get(w)||0)+1);return{tf,len:t.length}});
+ idx={docs,df,avg:tot/Math.max(N,1),N}}
+function search(q,n=6){if(!idx)build();const qt=[...new Set(tok(q))];if(!qt.length)return[];
+ const sc=idx.docs.map((d,i)=>{let s=0;for(const w of qt){const f=d.tf.get(w);if(!f)continue;const df=idx.df.get(w);const idf=Math.log(1+(idx.N-df+.5)/(df+.5));s+=idf*f*2.5/(f+1.5*(.25+.75*d.len/idx.avg))}return[s,i]}).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]);
+ const out=[],seen=new Set();for(const[s,i]of sc){const k=KB[i];const key=k.s+k.t.slice(0,40);if(seen.has(key))continue;seen.add(key);out.push({...k,score:s,qt});if(out.length>=n)break}return out}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function hl(t,qt){let h=esc(t);const ws=qt.filter(w=>w.length>=2).sort((a,b)=>b.length-a.length).slice(0,12);for(const w of ws){const e=esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');h=h.replace(new RegExp(e,'gi'),m=>'<mark>'+m+'</mark>')}return h}
+function add(cls,html){const d=document.createElement('div');d.className='om '+cls;d.innerHTML=html;$('owlMsgs').appendChild(d);$('owlMsgs').scrollTop=1e9;return d}
+const md=t=>window.owlMd?window.owlMd(t):esc(t);
+function srcHtml(r,i){const cut=r.t.length>200?r.t.slice(0,200)+'…':r.t;return `<a class="src" data-s="${esc(r.s)}" data-c="${esc(r.c)}"><b>[${i+1}] ${esc(r.c)}</b> · ${esc(r.s.split('/').pop())}<br>${hl(cut,r.qt)}</a>`}
+document.addEventListener('click',e=>{const a=e.target.closest('.src');if(a&&window.openFile)window.openFile(a.dataset.s.split('/').map(encodeURIComponent).join('/'),a.dataset.c)});
+const key=()=>localStorage.getItem('owl_key')||'';
+let SRV=false;const mode=()=>{$('owlMode').textContent=SRV?'AI+檢索(Groq)':key()?'AI+檢索':'檢索模式'};mode();
+fetch('/api/config',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.gen){SRV=true;mode()}}).catch(()=>{});
+async function ask(q){const r=search(q);
+ if(!r.length){add('b','找不到相關的考古題內容。試試換個關鍵字(例如技術名詞、公司名)。');return}
+ if(!SRV&&!key()){add('b','找到 '+r.length+' 則最相關的考古題內容:'+r.map(srcHtml).join('')+'<div class="mt-2 text-muted" style="font-size:12px">提示:點右上角 ⚙ 填入 API Key,可讓 AI 依這些內容整理成答案。</div>');return}
+ const wait=add('b','思考中…');
+ try{if(SRV){const call=()=>fetch('/api/chat',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({q,ctx:r.map(x=>({c:x.c,s:x.s.split('/').pop(),t:x.t}))})});let res;try{res=await call()}catch(e){await new Promise(s=>setTimeout(s,4000));res=await call()}if(res.status===401)throw new Error('登入已過期,請重新整理頁面再登入');const j=await res.json();if(!res.ok)throw new Error(j.error||res.status);const Q=window.kgQuota,use=Q?Q.usageText(j.usage,j.model):'';wait.innerHTML=md(j.text)+(use?'<div class="kgq-use">'+esc(use)+'</div>':'')+'<div class="mt-2 text-muted" style="font-size:12px">參考來源:</div>'+r.map(srcHtml).join('');if(Q&&Q.chat)Q.chat.add(j.usage);return}
+  const ctx=r.map((x,i)=>`[${i+1}] 來源:${x.c} / ${x.s.split('/').pop()}\n${x.t}`).join('\n\n');
+  const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+   body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:1200,system:'你是求職考古題助教。只根據提供的考古題片段回答,以繁體中文條列說明,引用來源編號如[1]。片段不足以回答時明說「資料中沒有」,必要時補充簡短的通用知識並標註為補充。',messages:[{role:'user',content:`考古題片段:\n${ctx}\n\n問題:${q}`}]})});
+  const j=await res.json();if(!res.ok)throw new Error(j.error?.message||res.status);
+  wait.innerHTML=md(j.content.map(c=>c.text||'').join(''))+'<div class="mt-2 text-muted" style="font-size:12px">參考來源:</div>'+r.map(srcHtml).join('');
+ }catch(err){if(window.kgQuota)window.kgQuota.refresh();wait.innerHTML='AI 回答失敗:'+esc(err instanceof TypeError?'連不到網站伺服器(可能正在更新或剛喚醒),請約 1 分鐘後再問一次':String(err.message))+'<br>改為顯示檢索結果:'+r.map(srcHtml).join('')}}
+$('owlBtn').onclick=()=>{$('owlPanel').classList.toggle('open');if($('owlPanel').classList.contains('open')){$('owlIn').focus();if(!$('owlMsgs').children.length)add('b',`🦉 嗨!我讀過 ${new Set(KB.map(k=>k.c)).size} 家公司、${KB.length} 段考古題內容。問我技術題、公司面試內容都可以,例如:\n• Java 的 interface 是什麼?\n• 迅得機械考什麼?\n• SQL JOIN 的差別`)}};
+$('owlX').onclick=()=>$('owlPanel').classList.remove('open');
+$('owlCfg').onclick=()=>{const b=$('owlCfgBox');b.style.display=b.style.display=='none'?'block':'none';$('owlKey').value=key()};
+$('owlSave').onclick=()=>{localStorage.setItem('owl_key',$('owlKey').value.trim());mode();$('owlCfgBox').style.display='none'};
+$('owlClr').onclick=()=>{localStorage.removeItem('owl_key');$('owlKey').value='';mode()};
+$('owlForm').onsubmit=e=>{e.preventDefault();const q=$('owlIn').value.trim();if(!q)return;$('owlIn').value='';add('u',esc(q));ask(q)};
+})();
+</script>
+
+<script>document.getElementById('q').addEventListener('input',e=>{const v=e.target.value.toLowerCase();document.querySelectorAll('.item').forEach(x=>x.style.display=x.dataset.name.includes(v)?'':'none')})</script>
+<script src="owl-md.js"></script>
+<script src="corrections.js"></script>
+<script src="answers.js"></script>
+<script src="followup.js"></script>
+<script src="ans-resize.js"></script>
+<script src="quota-ui.js"></script>
+<script src="export-answers.js"></script>
+<script src="offline-view.js"></script>
+<script src="export.js"></script>
+<script src="nav.js"></script>
+<script src="owl-resize.js"></script>
+<script src="font-zoom.js"></script>
+<script src="rotate.js"></script>
+<script src="sidebar.js"></script>
+</body></html>

@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: workhardplaygo
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SITE_PASSWORD
+        sync: false
+      - key: UPLOAD_PASSWORD
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      # 帳號名稱(選填,不設就是 viewer / uploader / admin):SITE_USER、UPLOAD_USER、ADMIN_USER
